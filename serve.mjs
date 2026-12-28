@@ -2,10 +2,15 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript'};
+const pages=new Set(['/reference/index.html','/reference/pass.css','/reference/geo.js','/reference/pass.js','/inputs/terrain.js']);
 const server=createServer(async(req,res)=>{
+ res.setHeader('X-Content-Type-Options','nosniff');
+ res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'");
+ if(req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(403);res.end();return}
+ if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});res.end();return}
  if(req.url==='/'){res.writeHead(302,{Location:'/reference/index.html'});res.end();return}
  const path=req.url;
- if(!/^\/(inputs|reference)\/[A-Za-z0-9_-]+\.(js|css|html)$/.test(path)){
+ if(!pages.has(path)){
   res.writeHead(404);res.end();return;
  }
  try{

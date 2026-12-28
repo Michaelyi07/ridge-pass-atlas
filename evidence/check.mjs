@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const data=JSON.parse(read('results.json'));
-const {matrix,camps,dx}=JSON.parse(vm.runInNewContext(read('../inputs/terrain.js')+';JSON.stringify(terrain)',{}, {timeout:1500}));
+const literal=read('../inputs/terrain.js').match(/^\/\/[^\n]*\nconst terrain=(\{[\s\S]*\});\s*$/);
+assert(literal,'Expected a single data declaration');
+const {matrix,camps,dx}=JSON.parse(literal[1]);
 assert.equal(matrix.length,25);assert(matrix.every(r=>r.length===31));assert.equal(dx,10);
 const z=camps.map(c=>matrix[c.y][c.x]);
 assert.deepEqual(z,[3,5,8]);

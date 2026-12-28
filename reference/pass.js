@@ -5,9 +5,16 @@ const palette=terrain.bands.map(([z,hex])=>[z,rgb(hex)]),water=rgb(terrain.water
 let cam={...terrain.camera},level=terrain.level,chosen=terrain.camps[0],ids,markers=[],pending=0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const at=p=>sample(p.x,p.y,level);
-const badge=a=>'<em data-state="'+a.state+'">'+a.state+'</em>';
-$('bands').innerHTML=terrain.bands.map(([n,c])=>'<div style="border-color:'+c+'">'+n+'</div>').join('');
-$('list').innerHTML=terrain.camps.map(s=>'<button class="site" id="camp'+s.key+'"></button>').join('');
+function node(tag,text='',cls=''){
+ const el=document.createElement(tag);el.textContent=text;el.className=cls;return el
+}
+function badge(a){const el=node('em',a.state);el.dataset.state=a.state;return el}
+for(const [n,c] of terrain.bands){
+ const band=node('div',n);band.style.borderColor=c;$('bands').append(band)
+}
+for(const s of terrain.camps){
+ const btn=node('button','','site');btn.id='camp'+s.key;$('list').append(btn)
+}
 terrain.camps.forEach(s=>$('camp'+s.key).onclick=()=>{chosen=s;render()});
 function sidebar(){
  $('meter').textContent=level+' m';$('level').value=level;
@@ -17,12 +24,18 @@ function sidebar(){
   const a=at(site),btn=$('camp'+site.key);
   if(a.depth>0)total++;
   btn.setAttribute('aria-pressed',site.key===chosen.key);
-  btn.innerHTML='<b class="pin">'+site.key+'</b><div><b>'+site.name+'</b><span>高程 '+a.z+' m　水深 '+a.depth+' m</span></div>'+badge(a);
+  const info=node('div');
+  info.append(node('b',site.name),node('span','高程 '+a.z+' m　水深 '+a.depth+' m'));
+  btn.replaceChildren(node('b',site.key,'pin'),info,badge(a));
  }
  $('count').textContent=total+' / '+terrain.camps.length+' 淹没';
  const a=at(chosen);
- $('inspect').innerHTML='<div class="row"><h2>'+(chosen.name||'地形取样')+'</h2>'+badge(a)+'</div><div class="metrics">'+
- [['格点 X, Y',a.x+', '+a.y],['高程',a.z+' m'],['水深',a.depth+' m']].map(([k,v])=>'<div><b>'+v+'</b><span>'+k+'</span></div>').join('')+'</div>';
+ const row=node('div','','row'),metrics=node('div','','metrics');
+ row.append(node('h2',chosen.name||'地形取样'),badge(a));
+ for(const [k,v] of [['格点 X, Y',a.x+', '+a.y],['高程',a.z+' m'],['水深',a.depth+' m']]){
+  const el=node('div');el.append(node('b',v),node('span',k));metrics.append(el)
+ }
+ $('inspect').replaceChildren(row,metrics);
 }
 function compass(w){
  const north=Math.atan2(Math.sin(cam.yaw*rad),Math.cos(cam.yaw*rad)*Math.sin(cam.pitch*rad));
