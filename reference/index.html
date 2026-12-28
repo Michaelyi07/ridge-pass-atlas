@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>山口救援地图 · 岭北演练区</title><link rel="icon" href="data:,"><link rel="stylesheet" href="pass.css">
+<body><main><header><svg viewBox="0 0 68 56" width="64" height="54"><path d="M1 49L28 5l14 23 7-10 18 31Z" fill="#245948"/><path d="M18 28l10-16 10 16-9-4-5 5Z" fill="#fcfcf7"/><circle cx="53" cy="8" r="6" fill="#df6833"/></svg><div><small>RIDGE　/　FIELD ATLAS</small><h1>山口救援地图</h1></div><div class="badge">岭北演练区　·　合成地形</div></header>
+<section><article>
+<div id="stage"><canvas id="map" aria-label="三维山口沙盘，拖动旋转，点击取样"></canvas>
+<div class="coord"><b>岭北山口</b><span>300 × 240 m</span></div>
+<div id="buttons"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="home" title="恢复视角" aria-label="恢复视角">⌂</button></div>
+<div id="scale"></div><div id="cam"></div></div>
+<div class="legend"><b>高程 / m</b><div id="bands"></div><span id="water">水面</span></div>
+<div class="help">拖动旋转与俯仰　/　滚轮缩放　/　点选地表读数　<span>垂直放大 3.4 倍</span></div>
+</article>
+<aside><div class="tide"><small>01　/　FLOOD LEVEL</small><div class="row"><h2>演练水位</h2><output id="meter"></output></div><input id="level" aria-label="水位，米" type="range" min="0" max="30" value="5"><div class="ticks"><span>0 m</span><span>15 m</span><span>30 m</span></div><div class="presets"><button id="dry">无水</button><button id="five">5 米基准</button><button id="high">涨至 10 米</button></div></div>
+<div class="stations"><div class="row"><h2>营地监测</h2><span id="count"></span></div><div id="list"></div></div>
+<div id="inspect" aria-live="polite"></div>
+</aside></section><footer>演练数据仅用于教学　·　低于水位才计入淹没　·　模型忽略水体连通性与流速</footer></main>
+<script src="../inputs/terrain.js"></script><script src="geo.js"></script><script src="pass.js"></script></body></html>
